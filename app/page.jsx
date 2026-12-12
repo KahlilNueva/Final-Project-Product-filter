@@ -128,7 +128,7 @@ const PRESET_RULES = [
   },
 ]
 
-export default function RuleEnginePlayground() {
+export default function ProductFilterPage() {
   const [ruleInput, setRuleInput] = useState(PRESET_RULES[0].rule)
   const [activeTab, setActiveTab] = useState("tokens")
 
@@ -158,14 +158,17 @@ export default function RuleEnginePlayground() {
     <main className="min-h-screen bg-background p-6 text-foreground md:p-10">
       <div className="mx-auto max-w-6xl space-y-6">
         {/* Header */}
-        <div className="flex flex-col gap-4 border-b border-border pb-6 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight text-foreground">
-              Rule Engine Playground
+        <div className="flex flex-col gap-4 border-b border-border pb-6 md:flex-row md:items-end md:justify-between">
+          <div className="space-y-1.5">
+            <p className="text-xs font-semibold tracking-[0.2em] text-teal-700 uppercase dark:text-teal-400">
+              Product Rule Filter
+            </p>
+            <h1 className="font-serif text-3xl font-normal tracking-tight text-foreground sm:text-4xl">
+              Product Filter
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Lexical tokenization, recursive descent AST parsing, and live
-              boolean evaluation over product records.
+            <p className="text-sm text-muted-foreground">
+              Write a product filter rule to run tokenization, AST parsing, and
+              live evaluation against catalog records.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -176,6 +179,56 @@ export default function RuleEnginePlayground() {
               {engineResult.matchedProducts.length} / {SAMPLE_PRODUCTS.length}{" "}
               Matched
             </Badge>
+          </div>
+        </div>
+
+        {/* 4-Stage Pipeline Strip */}
+        <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr]">
+          {/* 1. Lexer */}
+          <div className="rounded-xl bg-gradient-to-br from-teal-700 to-teal-800 px-5 py-3.5 text-white shadow-sm">
+            <div className="text-sm font-bold tracking-tight">1. Lexer</div>
+            <div className="mt-0.5 font-mono text-xs text-teal-100">
+              {engineResult.tokens.length}{" "}
+              {engineResult.tokens.length === 1 ? "token" : "tokens"}
+            </div>
+          </div>
+
+          <span className="hidden text-center text-sm text-muted-foreground sm:block">
+            →
+          </span>
+
+          {/* 2. Parser */}
+          <div className="rounded-xl bg-gradient-to-br from-teal-700 to-teal-800 px-5 py-3.5 text-white shadow-sm">
+            <div className="text-sm font-bold tracking-tight">2. Parser</div>
+            <div className="mt-0.5 font-mono text-xs text-teal-100">
+              {engineResult.ast ? "AST built" : "parse error"}
+            </div>
+          </div>
+
+          <span className="hidden text-center text-sm text-muted-foreground sm:block">
+            →
+          </span>
+
+          {/* 3. Evaluator */}
+          <div className="rounded-xl bg-gradient-to-br from-teal-700 to-teal-800 px-5 py-3.5 text-white shadow-sm">
+            <div className="text-sm font-bold tracking-tight">3. Evaluator</div>
+            <div className="mt-0.5 font-mono text-xs text-teal-100">
+              {engineResult.error ? "skipped" : "evaluated"}
+            </div>
+          </div>
+
+          <span className="hidden text-center text-sm text-muted-foreground sm:block">
+            →
+          </span>
+
+          {/* 4. Result */}
+          <div className="rounded-xl bg-gradient-to-br from-teal-700 to-teal-800 px-5 py-3.5 text-white shadow-sm">
+            <div className="text-sm font-bold tracking-tight">4. Result</div>
+            <div className="mt-0.5 font-mono text-xs text-teal-100">
+              {engineResult.error
+                ? "invalid rule"
+                : `${engineResult.matchedProducts.length} of ${SAMPLE_PRODUCTS.length} matched`}
+            </div>
           </div>
         </div>
 
