@@ -160,7 +160,7 @@ export default function ProductFilterPage() {
         {/* Header */}
         <div className="flex flex-col gap-4 border-b border-border pb-6 md:flex-row md:items-end md:justify-between">
           <div className="space-y-1.5">
-            <p className="text-xs font-semibold tracking-[0.2em] text-teal-700 uppercase dark:text-teal-400">
+            <p className="text-xs font-semibold tracking-[0.2em] text-emerald-700 uppercase dark:text-emerald-400">
               Product Rule Filter
             </p>
             <h1 className="font-serif text-3xl font-normal tracking-tight text-foreground sm:text-4xl">
@@ -172,10 +172,20 @@ export default function ProductFilterPage() {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <Badge variant={engineResult.error ? "destructive" : "default"}>
+            <Badge
+              variant={engineResult.error ? "destructive" : "default"}
+              className={
+                engineResult.error
+                  ? ""
+                  : "bg-emerald-700 text-white hover:bg-emerald-700/90"
+              }
+            >
               {engineResult.error ? "Syntax Error" : "Valid Expression"}
             </Badge>
-            <Badge variant="outline">
+            <Badge
+              variant="outline"
+              className="border-emerald-700/30 text-emerald-800 dark:text-emerald-300"
+            >
               {engineResult.matchedProducts.length} / {SAMPLE_PRODUCTS.length}{" "}
               Matched
             </Badge>
@@ -185,49 +195,49 @@ export default function ProductFilterPage() {
         {/* 4-Stage Pipeline Strip */}
         <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr]">
           {/* 1. Lexer */}
-          <div className="rounded-xl bg-gradient-to-br from-teal-700 to-teal-800 px-5 py-3.5 text-white shadow-sm">
+          <div className="rounded-xl bg-gradient-to-br from-emerald-700 to-green-800 px-5 py-3.5 text-white shadow-sm">
             <div className="text-sm font-bold tracking-tight">1. Lexer</div>
-            <div className="mt-0.5 font-mono text-xs text-teal-100">
+            <div className="mt-0.5 font-mono text-xs text-emerald-100">
               {engineResult.tokens.length}{" "}
               {engineResult.tokens.length === 1 ? "token" : "tokens"}
             </div>
           </div>
 
-          <span className="hidden text-center text-sm text-muted-foreground sm:block">
+          <span className="hidden text-center text-sm text-emerald-700/60 sm:block dark:text-emerald-400/60">
             →
           </span>
 
           {/* 2. Parser */}
-          <div className="rounded-xl bg-gradient-to-br from-teal-700 to-teal-800 px-5 py-3.5 text-white shadow-sm">
+          <div className="rounded-xl bg-gradient-to-br from-emerald-700 to-green-800 px-5 py-3.5 text-white shadow-sm">
             <div className="text-sm font-bold tracking-tight">2. Parser</div>
-            <div className="mt-0.5 font-mono text-xs text-teal-100">
+            <div className="mt-0.5 font-mono text-xs text-emerald-100">
               {engineResult.ast ? "AST built" : "parse error"}
             </div>
           </div>
 
-          <span className="hidden text-center text-sm text-muted-foreground sm:block">
+          <span className="hidden text-center text-sm text-emerald-700/60 sm:block dark:text-emerald-400/60">
             →
           </span>
 
           {/* 3. Evaluator */}
-          <div className="rounded-xl bg-gradient-to-br from-teal-700 to-teal-800 px-5 py-3.5 text-white shadow-sm">
+          <div className="rounded-xl bg-gradient-to-br from-emerald-700 to-green-800 px-5 py-3.5 text-white shadow-sm">
             <div className="text-sm font-bold tracking-tight">3. Evaluator</div>
-            <div className="mt-0.5 font-mono text-xs text-teal-100">
+            <div className="mt-0.5 font-mono text-xs text-emerald-100">
               {engineResult.error ? "skipped" : "evaluated"}
             </div>
           </div>
 
-          <span className="hidden text-center text-sm text-muted-foreground sm:block">
+          <span className="hidden text-center text-sm text-emerald-700/60 sm:block dark:text-emerald-400/60">
             →
           </span>
 
           {/* 4. Result */}
-          <div className="rounded-xl bg-gradient-to-br from-teal-700 to-teal-800 px-5 py-3.5 text-white shadow-sm">
+          <div className="rounded-xl bg-gradient-to-br from-emerald-700 to-green-800 px-5 py-3.5 text-white shadow-sm">
             <div className="text-sm font-bold tracking-tight">4. Result</div>
-            <div className="mt-0.5 font-mono text-xs text-teal-100">
+            <div className="mt-0.5 font-mono text-xs text-emerald-100">
               {engineResult.error
                 ? "invalid rule"
-                : `${engineResult.matchedProducts.length} of ${SAMPLE_PRODUCTS.length} matched`}
+                : `${engineResult.matchedProducts.length} of${SAMPLE_PRODUCTS.length} matched`}
             </div>
           </div>
         </div>
@@ -249,7 +259,7 @@ export default function ProductFilterPage() {
               value={ruleInput}
               onChange={(e) => setRuleInput(e.target.value)}
               placeholder='e.g. category == "Laptops" AND price < 1500 AND inStock == true'
-              className="min-h-[88px] bg-background font-mono text-sm text-foreground"
+              className="min-h-[88px] bg-background font-mono text-sm text-foreground focus-visible:ring-emerald-600"
             />
 
             <div className="flex flex-wrap items-center gap-2">
@@ -262,7 +272,7 @@ export default function ProductFilterPage() {
                   variant="outline"
                   size="sm"
                   onClick={() => setRuleInput(preset.rule)}
-                  className="text-xs"
+                  className="border-emerald-700/25 text-xs hover:border-emerald-700/50 hover:bg-emerald-500/10"
                 >
                   {preset.label}
                 </Button>
@@ -294,7 +304,7 @@ export default function ProductFilterPage() {
             <CardContent>
               <div className="overflow-x-auto rounded-md border border-border bg-card text-card-foreground">
                 <Table>
-                  <TableHeader className="bg-muted/60">
+                  <TableHeader className="bg-emerald-950/5 dark:bg-emerald-950/40">
                     <TableRow className="border-border hover:bg-transparent">
                       <TableHead className="text-muted-foreground">
                         ID
@@ -335,7 +345,7 @@ export default function ProductFilterPage() {
                       engineResult.matchedProducts.map((product) => (
                         <TableRow
                           key={product.id}
-                          className="border-border bg-card text-card-foreground hover:bg-muted/50"
+                          className="border-border bg-card text-card-foreground hover:bg-emerald-500/10"
                         >
                           <TableCell className="font-mono text-xs text-muted-foreground">
                             {product.id}
@@ -359,6 +369,11 @@ export default function ProductFilterPage() {
                             <Badge
                               variant={
                                 product.inStock ? "secondary" : "outline"
+                              }
+                              className={
+                                product.inStock
+                                  ? "border-emerald-700/25 bg-emerald-600/15 text-emerald-800 dark:text-emerald-300"
+                                  : ""
                               }
                             >
                               {product.inStock
@@ -385,7 +400,11 @@ export default function ProductFilterPage() {
                     size="sm"
                     variant={activeTab === "tokens" ? "default" : "outline"}
                     onClick={() => setActiveTab("tokens")}
-                    className="h-7 text-xs"
+                    className={
+                      activeTab === "tokens"
+                        ? "h-7 bg-emerald-700 text-xs text-white hover:bg-emerald-700/90"
+                        : "h-7 text-xs"
+                    }
                   >
                     Tokens ({engineResult.tokens.length})
                   </Button>
@@ -393,7 +412,11 @@ export default function ProductFilterPage() {
                     size="sm"
                     variant={activeTab === "ast" ? "default" : "outline"}
                     onClick={() => setActiveTab("ast")}
-                    className="h-7 text-xs"
+                    className={
+                      activeTab === "ast"
+                        ? "h-7 bg-emerald-700 text-xs text-white hover:bg-emerald-700/90"
+                        : "h-7 text-xs"
+                    }
                   >
                     AST
                   </Button>
@@ -418,7 +441,7 @@ export default function ProductFilterPage() {
                         key={idx}
                         className="flex items-center justify-between rounded border border-border bg-muted/40 px-2.5 py-1.5 font-mono text-xs"
                       >
-                        <span className="text-muted-foreground">
+                        <span className="text-emerald-700 dark:text-emerald-400">
                           {tok.type}
                         </span>
                         <span className="font-semibold text-foreground">
