@@ -155,15 +155,15 @@ export default function RuleEnginePlayground() {
   }, [ruleInput])
 
   return (
-    <main className="min-h-screen bg-zinc-50 p-6 text-zinc-900 md:p-10">
+    <main className="min-h-screen bg-background p-6 text-foreground md:p-10">
       <div className="mx-auto max-w-6xl space-y-6">
         {/* Header */}
-        <div className="flex flex-col gap-4 border-b border-zinc-200 pb-6 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-4 border-b border-border pb-6 md:flex-row md:items-center md:justify-between">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">
+            <h1 className="text-3xl font-bold tracking-tight text-foreground">
               Rule Engine Playground
             </h1>
-            <p className="mt-1 text-sm text-zinc-600">
+            <p className="mt-1 text-sm text-muted-foreground">
               Lexical tokenization, recursive descent AST parsing, and live
               boolean evaluation over product records.
             </p>
@@ -180,7 +180,7 @@ export default function RuleEnginePlayground() {
         </div>
 
         {/* Rule Editor & Presets */}
-        <Card>
+        <Card className="border-border bg-card text-card-foreground">
           <CardHeader>
             <CardTitle>Filter Rule Expression</CardTitle>
             <CardDescription>
@@ -196,11 +196,11 @@ export default function RuleEnginePlayground() {
               value={ruleInput}
               onChange={(e) => setRuleInput(e.target.value)}
               placeholder='e.g. category == "Laptops" AND price < 1500 AND inStock == true'
-              className="min-h-[88px] bg-white font-mono text-sm"
+              className="min-h-[88px] bg-background font-mono text-sm text-foreground"
             />
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="mr-1 text-xs font-medium text-zinc-500">
+              <span className="mr-1 text-xs font-medium text-muted-foreground">
                 Sample Rules:
               </span>
               {PRESET_RULES.map((preset) => (
@@ -230,7 +230,7 @@ export default function RuleEnginePlayground() {
         {/* Main Workspace: Filtered Products + Lexer/AST Inspector */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {/* Filtered Product Results Table */}
-          <Card className="lg:col-span-2">
+          <Card className="border-border bg-card text-card-foreground lg:col-span-2">
             <CardHeader>
               <CardTitle>Filtered Product Results</CardTitle>
               <CardDescription>
@@ -239,25 +239,39 @@ export default function RuleEnginePlayground() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="overflow-x-auto rounded-md border border-zinc-200 bg-white">
+              <div className="overflow-x-auto rounded-md border border-border bg-card text-card-foreground">
                 <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>ID</TableHead>
-                      <TableHead>Product</TableHead>
-                      <TableHead>Category</TableHead>
-                      <TableHead>Brand</TableHead>
-                      <TableHead className="text-right">Price</TableHead>
-                      <TableHead className="text-right">Rating</TableHead>
-                      <TableHead>Status</TableHead>
+                  <TableHeader className="bg-muted/60">
+                    <TableRow className="border-border hover:bg-transparent">
+                      <TableHead className="text-muted-foreground">
+                        ID
+                      </TableHead>
+                      <TableHead className="text-muted-foreground">
+                        Product
+                      </TableHead>
+                      <TableHead className="text-muted-foreground">
+                        Category
+                      </TableHead>
+                      <TableHead className="text-muted-foreground">
+                        Brand
+                      </TableHead>
+                      <TableHead className="text-right text-muted-foreground">
+                        Price
+                      </TableHead>
+                      <TableHead className="text-right text-muted-foreground">
+                        Rating
+                      </TableHead>
+                      <TableHead className="text-muted-foreground">
+                        Status
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {engineResult.matchedProducts.length === 0 ? (
-                      <TableRow>
+                      <TableRow className="border-border hover:bg-muted/40">
                         <TableCell
                           colSpan={7}
-                          className="py-8 text-center text-sm text-zinc-500"
+                          className="py-8 text-center text-sm text-muted-foreground"
                         >
                           {engineResult.error
                             ? "Fix the rule expression above to evaluate products."
@@ -266,19 +280,26 @@ export default function RuleEnginePlayground() {
                       </TableRow>
                     ) : (
                       engineResult.matchedProducts.map((product) => (
-                        <TableRow key={product.id}>
-                          <TableCell className="font-mono text-xs text-zinc-500">
+                        <TableRow
+                          key={product.id}
+                          className="border-border bg-card text-card-foreground hover:bg-muted/50"
+                        >
+                          <TableCell className="font-mono text-xs text-muted-foreground">
                             {product.id}
                           </TableCell>
-                          <TableCell className="font-medium">
+                          <TableCell className="font-medium text-foreground">
                             {product.name}
                           </TableCell>
-                          <TableCell>{product.category}</TableCell>
-                          <TableCell>{product.brand}</TableCell>
-                          <TableCell className="text-right font-mono">
+                          <TableCell className="text-foreground">
+                            {product.category}
+                          </TableCell>
+                          <TableCell className="text-foreground">
+                            {product.brand}
+                          </TableCell>
+                          <TableCell className="text-right font-mono text-foreground">
                             ${product.price.toLocaleString()}
                           </TableCell>
-                          <TableCell className="text-right font-mono">
+                          <TableCell className="text-right font-mono text-foreground">
                             {product.rating.toFixed(1)}
                           </TableCell>
                           <TableCell>
@@ -302,7 +323,7 @@ export default function RuleEnginePlayground() {
           </Card>
 
           {/* Lexer Tokens & AST Inspector */}
-          <Card>
+          <Card className="border-border bg-card text-card-foreground">
             <CardHeader>
               <div className="flex items-center justify-between">
                 <CardTitle>Engine Inspector</CardTitle>
@@ -335,17 +356,19 @@ export default function RuleEnginePlayground() {
               {activeTab === "tokens" ? (
                 <div className="max-h-[380px] space-y-1.5 overflow-y-auto pr-1">
                   {engineResult.tokens.length === 0 ? (
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-muted-foreground">
                       No tokens available.
                     </p>
                   ) : (
                     engineResult.tokens.map((tok, idx) => (
                       <div
                         key={idx}
-                        className="flex items-center justify-between rounded border border-zinc-200 bg-white px-2.5 py-1.5 font-mono text-xs"
+                        className="flex items-center justify-between rounded border border-border bg-muted/40 px-2.5 py-1.5 font-mono text-xs"
                       >
-                        <span className="text-zinc-500">{tok.type}</span>
-                        <span className="font-semibold text-zinc-900">
+                        <span className="text-muted-foreground">
+                          {tok.type}
+                        </span>
+                        <span className="font-semibold text-foreground">
                           {tok.value === null
                             ? "EOF"
                             : JSON.stringify(tok.value)}
@@ -355,7 +378,7 @@ export default function RuleEnginePlayground() {
                   )}
                 </div>
               ) : (
-                <pre className="max-h-[380px] overflow-auto rounded-md bg-zinc-950 p-3 font-mono text-xs text-zinc-100">
+                <pre className="max-h-[380px] overflow-auto rounded-md border border-border bg-muted/60 p-3 font-mono text-xs text-foreground">
                   {engineResult.ast
                     ? JSON.stringify(engineResult.ast, null, 2)
                     : "// Fix syntax error to view AST"}
