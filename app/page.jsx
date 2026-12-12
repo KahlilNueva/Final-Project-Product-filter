@@ -1,0 +1,370 @@
+"use client";
+
+import React, { useState, useMemo } from "react";
+import { filterProductsWithEngine } from "@/lib/ruleEngine";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/textarea";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+
+const SAMPLE_PRODUCTS = [
+  {
+    id: "PRD-001",
+    name: "ThinkPad X1 Carbon Gen 12",
+    category: "Laptops",
+    brand: "Lenovo",
+    price: 1499,
+    stock: 14,
+    rating: 4.8,
+    inStock: true,
+  },
+  {
+    id: "PRD-002",
+    name: "Keychron Q1 Pro Mechanical Keyboard",
+    category: "Peripherals",
+    brand: "Keychron",
+    price: 199,
+    stock: 32,
+    rating: 4.7,
+    inStock: true,
+  },
+  {
+    id: "PRD-003",
+    name: "UltraGear 27 OLED Gaming Monitor",
+    category: "Monitors",
+    brand: "LG",
+    price: 899,
+    stock: 0,
+    rating: 4.9,
+    inStock: false,
+  },
+  {
+    id: "PRD-004",
+    name: "MX Master 3S Wireless Mouse",
+    category: "Peripherals",
+    brand: "Logitech",
+    price: 99,
+    stock: 50,
+    rating: 4.8,
+    inStock: true,
+  },
+  {
+    id: "PRD-005",
+    name: "MacBook Air 15 M3",
+    category: "Laptops",
+    brand: "Apple",
+    price: 1299,
+    stock: 9,
+    rating: 4.9,
+    inStock: true,
+  },
+  {
+    id: "PRD-006",
+    name: "Dell UltraSharp 27 4K USB-C Hub",
+    category: "Monitors",
+    brand: "Dell",
+    price: 649,
+    stock: 6,
+    rating: 4.6,
+    inStock: true,
+  },
+  {
+    id: "PRD-007",
+    name: "ROG Zephyrus G14",
+    category: "Laptops",
+    brand: "ASUS",
+    price: 1599,
+    stock: 0,
+    rating: 4.7,
+    inStock: false,
+  },
+  {
+    id: "PRD-008",
+    name: "USB-C Docking Station Pro",
+    category: "Accessories",
+    brand: "Anker",
+    price: 149,
+    stock: 21,
+    rating: 4.4,
+    inStock: true,
+  },
+];
+
+const PRESET_RULES = [
+  {
+    label: "In-Stock Laptops < $1500",
+    rule: 'category == "Laptops" AND price < 1500 AND inStock == true',
+  },
+  {
+    label: "High-Rated Peripherals or Monitors",
+    rule: '(category == "Peripherals" OR category == "Monitors") AND rating >= 4.7',
+  },
+  {
+    label: "Out of Stock Items",
+    rule: "inStock == false OR stock == 0",
+  },
+  {
+    label: "Pro / Ultra Products Under $1000",
+    rule: '(name CONTAINS "Pro" OR name CONTAINS "Ultra") AND price < 1000',
+  },
+  {
+    label: "Exclude Apple & Out-of-Stock",
+    rule: 'NOT brand == "Apple" AND inStock == true AND price >= 150',
+  },
+];
+
+export default function RuleEnginePlayground() {
+  const [ruleInput, setRuleInput] = useState(PRESET_RULES[0].rule);
+  const [activeTab, setActiveTab] = useState("tokens");
+
+  const engineResult = useMemo(() => {
+    try {
+      const { tokens, ast, matchedProducts } = filterProductsWithEngine(
+        ruleInput,
+        SAMPLE_PRODUCTS,
+      );
+      return {
+        error: null,
+        tokens,
+        ast,
+        matchedProducts,
+      };
+    } catch (err) {
+      return {
+        error: err.message || "Invalid rule syntax",
+        tokens: [],
+        ast: null,
+        matchedProducts: [],
+      };
+    }
+  }, [ruleInput]);
+
+  return (
+    <main className="min-h-screen bg-zinc-50 text-zinc-900 p-6 md:p-10">
+      <div className="max-w-6xl mx-auto space-y-6">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-zinc-200 pb-6">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">
+              Rule Engine Playground
+            </h1>
+            <p className="text-sm text-zinc-600 mt-1">
+              Lexical tokenization, recursive descent AST parsing, and live
+              boolean evaluation over product records.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Badge variant={engineResult.error ? "destructive" : "default"}>
+              {engineResult.error ? "Syntax Error" : "Valid Expression"}
+            </Badge>
+            <Badge variant="outline">
+              {engineResult.matchedProducts.length} / {SAMPLE_PRODUCTS.length}{" "}
+              Matched
+            </Badge>
+          </div>
+        </div>
+
+        {/* Rule Editor & Presets */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Filter Rule Expression</CardTitle>
+            <CardDescription>
+              Supported operators: <code>==</code>, <code>!=</code>,{" "}
+              <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code>,{" "}
+              <code>&lt;=</code>, <code>CONTAINS</code>, <code>AND</code>,{" "}
+              <code>OR</code>, <code>NOT</code>, and parentheses{" "}
+              <code>( )</code>.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Textarea
+              value={ruleInput}
+              onChange={(e) => setRuleInput(e.target.value)}
+              placeholder='e.g. category == "Laptops" AND price < 1500 AND inStock == true'
+              className="font-mono text-sm min-h-[88px] bg-white"
+            />
+
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-medium text-zinc-500 mr-1">
+                Sample Rules:
+              </span>
+              {PRESET_RULES.map((preset) => (
+                <Button
+                  key={preset.label}
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setRuleInput(preset.rule)}
+                  className="text-xs"
+                >
+                  {preset.label}
+                </Button>
+              ))}
+            </div>
+
+            {engineResult.error && (
+              <Alert variant="destructive">
+                <AlertTitle>Parse / Evaluation Error</AlertTitle>
+                <AlertDescription className="font-mono text-xs mt-1">
+                  {engineResult.error}
+                </AlertDescription>
+              </Alert>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Main Workspace: Filtered Products + Lexer/AST Inspector */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Filtered Product Results Table */}
+          <Card className="lg:col-span-2">
+            <CardHeader>
+              <CardTitle>Filtered Product Results</CardTitle>
+              <CardDescription>
+                Showing products from the catalog that evaluate to{" "}
+                <code>true</code>.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="rounded-md border border-zinc-200 overflow-x-auto bg-white">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>ID</TableHead>
+                      <TableHead>Product</TableHead>
+                      <TableHead>Category</TableHead>
+                      <TableHead>Brand</TableHead>
+                      <TableHead className="text-right">Price</TableHead>
+                      <TableHead className="text-right">Rating</TableHead>
+                      <TableHead>Status</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {engineResult.matchedProducts.length === 0 ? (
+                      <TableRow>
+                        <TableCell
+                          colSpan={7}
+                          className="text-center py-8 text-zinc-500 text-sm"
+                        >
+                          {engineResult.error
+                            ? "Fix the rule expression above to evaluate products."
+                            : "No products matched the current rule."}
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      engineResult.matchedProducts.map((product) => (
+                        <TableRow key={product.id}>
+                          <TableCell className="font-mono text-xs text-zinc-500">
+                            {product.id}
+                          </TableCell>
+                          <TableCell className="font-medium">
+                            {product.name}
+                          </TableCell>
+                          <TableCell>{product.category}</TableCell>
+                          <TableCell>{product.brand}</TableCell>
+                          <TableCell className="text-right font-mono">
+                            ${product.price.toLocaleString()}
+                          </TableCell>
+                          <TableCell className="text-right font-mono">
+                            {product.rating.toFixed(1)}
+                          </TableCell>
+                          <TableCell>
+                            <Badge
+                              variant={
+                                product.inStock ? "secondary" : "outline"
+                              }
+                            >
+                              {product.inStock
+                                ? `In Stock (${product.stock})`
+                                : "Out of Stock"}
+                            </Badge>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Lexer Tokens & AST Inspector */}
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle>Engine Inspector</CardTitle>
+                <div className="flex gap-1">
+                  <Button
+                    size="sm"
+                    variant={activeTab === "tokens" ? "default" : "outline"}
+                    onClick={() => setActiveTab("tokens")}
+                    className="h-7 text-xs"
+                  >
+                    Tokens ({engineResult.tokens.length})
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={activeTab === "ast" ? "default" : "outline"}
+                    onClick={() => setActiveTab("ast")}
+                    className="h-7 text-xs"
+                  >
+                    AST
+                  </Button>
+                </div>
+              </div>
+              <CardDescription>
+                {activeTab === "tokens"
+                  ? "Output stream from the lexical scanner."
+                  : "Abstract Syntax Tree generated by the parser."}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {activeTab === "tokens" ? (
+                <div className="max-h-[380px] overflow-y-auto space-y-1.5 pr-1">
+                  {engineResult.tokens.length === 0 ? (
+                    <p className="text-xs text-zinc-500">
+                      No tokens available.
+                    </p>
+                  ) : (
+                    engineResult.tokens.map((tok, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-center justify-between text-xs font-mono bg-white border border-zinc-200 rounded px-2.5 py-1.5"
+                      >
+                        <span className="text-zinc-500">{tok.type}</span>
+                        <span className="font-semibold text-zinc-900">
+                          {tok.value === null
+                            ? "EOF"
+                            : JSON.stringify(tok.value)}
+                        </span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              ) : (
+                <pre className="max-h-[380px] overflow-auto text-xs font-mono bg-zinc-950 text-zinc-100 p-3 rounded-md">
+                  {engineResult.ast
+                    ? JSON.stringify(engineResult.ast, null, 2)
+                    : "// Fix syntax error to view AST"}
+                </pre>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </main>
+  );
+}
